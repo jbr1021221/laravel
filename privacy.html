@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Privacy Policy — Reel Link Viewer</title>
+<style>
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 20px 80px;
+    line-height: 1.6;
+    color: #1a1a1a;
+    background: #fff;
+  }
+  h1{font-size: 26px; margin-bottom: 4px;}
+  .updated{color:#666; font-size: 14px; margin-bottom: 32px;}
+  h2{font-size: 18px; margin-top: 32px;}
+  a{color: #2f6e62;}
+  ul{padding-left: 20px;}
+  li{margin-bottom: 8px;}
+</style>
+</head>
+<body>
+
+<h1>Privacy Policy</h1>
+<p class="updated">Last updated: August 18, 2026</p>
+
+<p>Reel Link Viewer ("the app") is a small utility that lets a user paste text or upload a file, extracts YouTube, TikTok, and Instagram video links from it, and shows a thumbnail preview and live/unavailable status for each link. This page explains what happens to your data when you use it.</p>
+
+<h2>What the app does with your input</h2>
+<p>When you paste text or upload a file into the app, it is processed only to extract video URLs from it. The full text you paste is not stored, logged, or sent anywhere beyond your own browser — only the individual video links extracted from it are used for the next step.</p>
+
+<h2>What gets sent to third parties</h2>
+<p>To check whether a video is still available and to fetch its thumbnail, each extracted link is sent to the relevant platform's own public metadata service:</p>
+<ul>
+  <li>YouTube links are checked via YouTube's public oEmbed endpoint.</li>
+  <li>TikTok links are checked via TikTok's public oEmbed endpoint.</li>
+  <li>Instagram links are checked via Meta's Graph API oEmbed endpoint, using this app's registered Meta developer credentials.</li>
+</ul>
+<p>No account login, password, or personal profile information is ever requested from you or sent to these services. Only the public URL you provided is sent.</p>
+
+<h2>What is stored</h2>
+<p>The app does not require an account, does not use cookies for tracking, and does not maintain a database of user submissions. Successfully resolved link results may be held briefly in server memory (on the order of one hour) purely to avoid redundant lookups during a single session — this cache is not tied to any individual user and is cleared automatically.</p>
+
+<h2>Data deletion</h2>
+<p>Because the app does not retain personal data or link user accounts to submissions, there is no user data to request deletion of. If you have concerns about a specific interaction with the app, contact us using the details below and we will look into it.</p>
+
+<h2>Children's privacy</h2>
+<p>This app is not directed at children under 13 and does not knowingly collect information from them.</p>
+
+<h2>Changes to this policy</h2>
+<p>If this policy changes, the "last updated" date at the top of this page will be revised accordingly.</p>
+
+<h2>Contact</h2>
+<p>Questions about this policy can be sent to <a href="mailto:threwbew@gmail.com">threwbew@gmail.com</a>.</p>
+
+</body>
+</html>
