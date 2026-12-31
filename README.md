@@ -8,6 +8,7 @@ Static countdown site for [threwbew.com](https://threwbew.com), built with plain
 index.html      Countdown page
 end.html        Post-countdown page
 site-privacy.html  Privacy page for this site, with the visit opt-out
+my-device.html  Marks a browser as the owner's (not linked anywhere)
 privacy.html    Privacy page for a different app, Reel Link Viewer
 CNAME           Custom domain for GitHub Pages
 assets/css/     styles.css, and ramadan.css (loaded by script.js during Ramadan)
@@ -31,11 +32,13 @@ python3 -m http.server 8000
 
 Then open <http://localhost:8000>.
 
-Local visits are not saved once `firestore.rules` is published, because the rules accept only threwbew.com. The Worker also refuses messages from localhost.
+Opening `index.html` or `end.html` locally records a real visit. To avoid that, first open `site-privacy.html` on the same address and tick **Don't record my visits**. The Worker refuses messages from localhost.
 
 ## Configuration
 
 - **Countdown date:** `targetDate` in `assets/js/site-config.js`. Keep the `+06:00`.
 - **Message form:** set up `worker/` using its README, then put its URL in `messageEndpoint`.
+
+- **Admin account:** put your Firebase user UID in `firestore.rules` before publishing the rules.
 
 Everything in this repository is public. Keep the Telegram token only in the Worker's secrets.

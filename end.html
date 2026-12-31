@@ -313,20 +313,6 @@
     const TARGET_DATE    = new Date(window.SITE_CONFIG.targetDate);
     const ORIGIN_PROMISE = new Date('2025-01-26T00:00:00+06:00');
 
-    // ── Visit counting (see site-common.js) ──
-    async function trackVisitor() {
-      try {
-        const [{ initializeApp }, firestore] = await Promise.all([
-          import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')
-        ]);
-        const db = firestore.getFirestore(initializeApp(firebaseConfig, 'end-page'));
-        await window.SiteVisits.record(db, firestore);
-      } catch (err) {
-        console.warn('Firebase did not load:', err.message);
-      }
-    }
-
     // ── Typewriter hook ──
     function useTypewriter(text, speed, delay) {
       const [out, setOut] = React.useState('');
@@ -412,7 +398,7 @@
       const grainRef = useGrain();
       useScrollBg();
 
-      React.useEffect(() => { trackVisitor(); }, []);
+      React.useEffect(() => { window.SiteVisits.start(); }, []);
 
       const [opening, openDone] = useTypewriter(
         'the wait is over. the page remains.', 55, 1500
@@ -561,7 +547,7 @@
           ),
 
           e('p', { className: 'ch2-privacy' },
-            'this page records visits: approximate location, internet provider, device and the page you came from. your ip address is not saved in our visit records. ',
+            'this page records visits: your ip address, approximate location, internet provider, device model, the pages you open, how long you stay and the website you came from. ',
             e('a', { href: 'site-privacy.html' }, 'privacy and how to opt out')
           ),
 

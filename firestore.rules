@@ -3,6 +3,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Firebase console > Authentication > Users > User UID. Replace before publishing.
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'PASTE_YOUR_ADMIN_UID_HERE';
+    }
+
     // Text with a length limit and no angle brackets, so it cannot carry HTML.
     function text(value, max) {
       return value is string && value.size() <= max && value.matches('[^<>]*');
@@ -18,11 +23,12 @@ service cloud.firestore {
 
     function validDevice(d) {
       return d is map
-        && d.keys().hasOnly(['type', 'browser', 'browserVersion', 'os', 'osVersion', 'model',
+        && d.keys().hasOnly(['name', 'type', 'browser', 'browserVersion', 'os', 'osVersion', 'model',
                              'platform', 'language', 'screenResolution', 'viewport'])
-        && d.keys().hasAll(['type', 'browser', 'browserVersion', 'os', 'osVersion', 'model',
+        && d.keys().hasAll(['name', 'type', 'browser', 'browserVersion', 'os', 'osVersion', 'model',
                             'platform', 'language', 'screenResolution', 'viewport'])
         && d.type in ['Desktop', 'Tablet', 'Mobile']
+        && text(d.name, 100)
         && text(d.browser, 100) && text(d.browserVersion, 100)
         && text(d.os, 100) && text(d.osVersion, 100)
         && text(d.model, 100) && text(d.platform, 100)
@@ -30,27 +36,60 @@ service cloud.firestore {
         && text(d.viewport, 100);
     }
 
-    // There is no field for an IP address or coordinates, so they are rejected.
-    function validVisit(v) {
-      return v.keys().hasOnly(['timestamp', 'location', 'isp', 'device', 'userAgent', 'referrer', 'pageUrl'])
-        && v.keys().hasAll(['timestamp', 'location', 'isp', 'device', 'userAgent', 'referrer', 'pageUrl'])
-        && v.timestamp is string
-        && v.timestamp.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z')
+    function randomId(value) {
+      return value is string && value.matches('[a-f0-9]{32}');
+    }
+
+    // ISO time, such as 2026-12-31T06:00:00.000Z, within a day of the server's clock.
+    function validStart(t) {
+      return t is string
+        && t.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z')
+        && timestamp.date(int(t[0:4]), int(t[5:7]), int(t[8:10])) > request.time - duration.value(2, 'd')
+        && timestamp.date(int(t[0:4]), int(t[5:7]), int(t[8:10])) < request.time + duration.value(1, 'd');
+    }
+
+    function validSeconds(s) {
+      return s is int && s >= 0 && s <= 1800;
+    }
+
+    // There is no field for coordinates, so they are rejected.
+    function validPageView(v) {
+      return v.keys().hasOnly(['visitId', 'page', 'timestamp', 'activeSeconds', 'lastSeen', 'ip',
+                               'location', 'isp', 'device', 'referrer', 'ownerId'])
+        && v.keys().hasAll(['visitId', 'page', 'timestamp', 'activeSeconds', 'lastSeen', 'ip',
+                            'location', 'isp', 'device', 'referrer'])
+        && randomId(v.visitId)
+        && (!('ownerId' in v) || randomId(v.ownerId))
+        && v.page is string && v.page.matches('/[A-Za-z0-9/_.-]{0,199}')
+        && validStart(v.timestamp)
+        && validSeconds(v.activeSeconds)
+        && v.lastSeen == request.time
+        && v.ip is string && v.ip.matches('Unknown|[0-9A-Fa-f:.]{3,45}')
         && validLocation(v.location)
+        && text(v.isp, 200)
         && validDevice(v.device)
-        && text(v.isp, 200) && text(v.userAgent, 500) && text(v.referrer, 500)
-        && text(v.pageUrl, 500)
-        && v.pageUrl.matches('https?://(www[.])?threwbew[.]com(/.*)?');
+        && v.referrer is string && v.referrer.matches('Direct|[a-z0-9._-]{1,253}');
+    }
+
+    // Stay time is the only thing a visitor can change, and it can only go up.
+    function validStayUpdate(before, after) {
+      return after.diff(before).affectedKeys().hasOnly(['activeSeconds', 'lastSeen'])
+        && validSeconds(after.activeSeconds)
+        && after.activeSeconds > before.activeSeconds
+        && after.lastSeen == request.time;
     }
 
     match /visitors/{id} {
-      allow create: if validVisit(request.resource.data);
-      allow read, update, delete: if false;
+      allow create: if randomId(id) && validPageView(request.resource.data);
+      allow update: if validStayUpdate(resource.data, request.resource.data);
+      allow read: if isAdmin();
+      // Records are kept. Removal requests are handled in the Firebase console.
+      allow delete: if false;
+    }
 
-      // The admin dashboard cannot read visits until it signs in with Firebase
-      // Authentication. After that, put your own account's UID here:
-      // allow read: if request.auth != null && request.auth.uid == 'YOUR_ADMIN_UID';
-      // Do not use "request.auth != null" alone: that lets in any account.
+    // Names for my own devices, and the rules that match my old visits.
+    match /ownerDevices/{id} {
+      allow read, write: if isAdmin();
     }
 
     match /events/{id} {

@@ -1,5 +1,5 @@
 // Shared settings are in site-config.js, translations in i18n.js,
-// visit counting and form sending in site-common.js.
+// visit records and form sending in site-common.js.
 const { t, number, date: formatDate } = window.I18N;
 
 const TARGET_DATE = Date.parse(window.SITE_CONFIG.targetDate);
@@ -128,19 +128,18 @@ async function updateYouTubeProgress() {
 }
 
 // =====================================================
-// FIREBASE: VISITS AND EVENTS
+// FIREBASE: EVENTS
 // =====================================================
 
 let customEvents = [];
 
-async function initializeFirebaseAndEvents() {
+async function initializeEvents() {
     try {
         const [{ initializeApp }, firestore] = await Promise.all([
             import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'),
             import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')
         ]);
         const db = firestore.getFirestore(initializeApp(firebaseConfig));
-        window.SiteVisits.record(db, firestore);
         subscribeToEvents(db, firestore);
     } catch (error) {
         console.warn('Firebase did not load:', error.message);
@@ -376,4 +375,5 @@ setInterval(updateYouTubeProgress, 5 * 60 * 1000);
 
 setupForm();
 checkRamadanStatus();
-initializeFirebaseAndEvents();
+window.SiteVisits.start();
+initializeEvents();

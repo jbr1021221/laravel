@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>My device</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@400..800&display=swap">
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+
+<body>
+    <main class="section prose">
+        <h1>My device</h1>
+        <p>For the site owner. This marks the browser you are using now, so your own visits are kept apart from visitors.</p>
+        <p id="optedOut" hidden><strong>This browser has opted out of visit records, so its visits are not saved at all.</strong> You can change that on the <a href="site-privacy.html">privacy page</a>.</p>
+
+        <div id="setUp" hidden>
+            <button type="button" class="button" id="create">Set up this device</button>
+        </div>
+
+        <div id="ready" hidden>
+            <label for="ownerId">Owner ID for this browser</label>
+            <input type="text" id="ownerId" readonly>
+            <p>Copy it into the dashboard under <strong>My devices</strong> and give it a name. Clearing this browser's data removes the ID.</p>
+            <div class="actions">
+                <button type="button" class="button" id="copy">Copy ID</button>
+                <button type="button" class="button button-plain" id="remove">Remove this device</button>
+            </div>
+        </div>
+        <p class="form-status" id="status" role="status"></p>
+    </main>
+
+    <script src="assets/js/site-common.js"></script>
+    <script>
+        const $ = id => document.getElementById(id);
+        const say = text => { $('status').textContent = text; };
+
+        function show() {
+            const id = window.SiteVisits.getOwnerId();
+            $('setUp').hidden = Boolean(id);
+            $('ready').hidden = !id;
+            $('ownerId').value = id || '';
+            $('optedOut').hidden = !window.SiteVisits.isOptedOut();
+        }
+
+        $('create').addEventListener('click', () => {
+            const id = window.SiteVisits.createOwnerId();
+            show();
+            say(id ? 'This device is set up.' : 'This browser is blocking storage, so it cannot be set up.');
+            if (id) $('copy').focus();
+        });
+        $('copy').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText($('ownerId').value);
+                say('Copied.');
+            } catch {
+                $('ownerId').select();
+                say('Copying is blocked. The ID is selected, so you can copy it yourself.');
+            }
+        });
+        $('remove').addEventListener('click', () => {
+            if (!confirm('Remove the owner ID from this browser? New visits will count as a visitor.')) return;
+            window.SiteVisits.removeOwnerId();
+            show();
+            say('Removed. You can also remove its name in the dashboard, but then its past visits move to Visitors.');
+            $('create').focus();
+        });
+        show();
+    </script>
+</body>
+
+</html>

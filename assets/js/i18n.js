@@ -20,7 +20,7 @@
             unavailable: 'The message form is not available yet. Please send an email instead.',
             totalLeft: 'Total Time Remaining', totalSince: 'Total Time Since',
             totalHours: 'Hours', totalMinutes: 'Minutes', totalSeconds: 'Seconds',
-            notice: 'This site records visits: your approximate location, internet provider, device and the page you came from. Your IP address is not saved in our visit records.',
+            notice: 'This site records visits: your IP address, approximate location, internet provider, device model, the pages you open, how long you stay and the website you came from.',
             noticeLink: 'Privacy and how to opt out'
         },
         bn: {
@@ -42,7 +42,7 @@
             unavailable: 'বার্তার ফর্মটি এখনও চালু হয়নি। অনুগ্রহ করে ইমেইল করুন।',
             totalLeft: 'মোট বাকি সময়', totalSince: 'মোট পেরিয়ে যাওয়া সময়',
             totalHours: 'ঘণ্টা', totalMinutes: 'মিনিট', totalSeconds: 'সেকেন্ড',
-            notice: 'এই সাইট ভিজিটের তথ্য রাখে: আপনার আনুমানিক অবস্থান, ইন্টারনেট সেবাদাতা, ডিভাইস এবং কোন পেজ থেকে এসেছেন। আমাদের ভিজিটের রেকর্ডে আপনার আইপি ঠিকানা রাখা হয় না।',
+            notice: 'এই সাইট ভিজিটের তথ্য রাখে: আপনার আইপি ঠিকানা, আনুমানিক অবস্থান, ইন্টারনেট সেবাদাতা, ডিভাইসের মডেল, কোন কোন পেজ খুলেছেন, কতক্ষণ ছিলেন এবং কোন ওয়েবসাইট থেকে এসেছেন।',
             noticeLink: 'গোপনীয়তা ও তথ্য না রাখার উপায়'
         }
     };
