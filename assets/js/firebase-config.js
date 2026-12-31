@@ -1,6 +1,6 @@
 // Firebase Configuration
-// IMPORTANT: This file contains sensitive keys. Do not commit to public repositories.
-// Ensure you restrict this API key in Google Cloud Console to only allow your domain.
+// These values are public identifiers, not secrets. firestore.rules protects the data.
+// Restrict the API key to threwbew.com in Google Cloud Console.
 
 const firebaseConfig = {
     apiKey: "AIzaSyBWvYMdoFY4B5Xg5YH8PBz04dzKYqPZ3ZQ",
@@ -9,9 +9,4 @@ const firebaseConfig = {
     storageBucket: "countdown-timer-70514.firebasestorage.app",
     messagingSenderId: "1096357142795",
     appId: "1:1096357142795:web:82a796be8cf2efd2cdc20e"
-};
-
-const telegramConfig = {
-    botToken: '8500037665:AAERTLLcPViSzzxVMSfrb37JUHdKvLRS7dc',
-    chatId: '1720075033'
 };

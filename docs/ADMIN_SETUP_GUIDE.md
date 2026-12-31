@@ -17,9 +17,9 @@ Your admin dashboard is now in a **separate Git repository** from your main webs
 **GitHub**: `https://github.com/jbr1021221/laravel.git`
 **Contains**:
 - `index.html` - Main website
-- `script.js` - Main website JavaScript
-- `styles.css` - Main website styles
-- `firebase-config.js` - Visitor tracking (excluded from git)
+- `assets/js/script.js` - Main website JavaScript
+- `assets/css/styles.css` - Main website styles
+- `assets/js/firebase-config.js` - Visitor tracking (tracked in git and publicly served)
 
 **Excludes** (via .gitignore):
 - All admin files (admin.html, admin-script.js, admin-styles.css)
@@ -99,7 +99,7 @@ Now you have both repositories in the same parent folder!
 ```bash
 cd /home/jubayer/personal/laravel
 git pull origin main
-# Make changes to index.html, script.js, etc.
+# Make changes to index.html, assets/js/script.js, etc.
 git add .
 git commit -m "Update main website"
 git push origin main
@@ -153,9 +153,14 @@ Deploy from: `https://github.com/jbr1021221/threwbew-admin`
 /home/jubayer/personal/laravel/
 ├── .git/                          # Main website git
 ├── index.html                     # Main website
-├── script.js                      # Main website JS
-├── styles.css                     # Main website CSS
-├── firebase-config.js             # Visitor tracking (gitignored)
+├── assets/
+│   ├── css/
+│   │   ├── styles.css             # Main website CSS
+│   │   └── ramadan.css            # Ramadan theme
+│   └── js/
+│       ├── script.js              # Main website JS
+│       └── firebase-config.js     # Visitor tracking (tracked, public)
+├── docs/                          # Guides
 ├── threwbew-admin/                # Admin dashboard (gitignored)
 │   ├── .git/                      # Admin dashboard git (separate!)
 │   ├── admin.html                 # Admin dashboard

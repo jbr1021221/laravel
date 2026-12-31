@@ -288,6 +288,9 @@
       margin: 60px auto 0;
     }
 
+    .ch2-privacy   { margin-top: 48px; font-size: 13px; line-height: 1.6; color: #9a9aa5; }
+    .ch2-privacy a { color: inherit; }
+
     /* Mobile */
     @media (max-width: 480px) {
       .ch2-content { padding: 0 25px 80px; }
@@ -302,69 +305,25 @@
 
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  <script src="firebase-config.js"></script>
+  <script src="assets/js/site-config.js"></script>
+  <script src="assets/js/site-common.js"></script>
+  <script src="assets/js/firebase-config.js"></script>
   <script>
     const e = React.createElement;
-    const TARGET_DATE    = new Date('2026-05-01T00:00:00+06:00');
+    const TARGET_DATE    = new Date(window.SITE_CONFIG.targetDate);
     const ORIGIN_PROMISE = new Date('2025-01-26T00:00:00+06:00');
-    const EXCLUDED_IPS   = ['37.111.193.252'];
 
-    // ── Visitor tracking (mirrors script.js logic) ──
+    // ── Visit counting (see site-common.js) ──
     async function trackVisitor() {
       try {
-        const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js');
-        const { getFirestore, collection, addDoc } = await import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js');
-        if (typeof firebaseConfig === 'undefined') return;
-        const app = initializeApp(firebaseConfig, 'end-page');
-        const db  = getFirestore(app);
-
-        // IP geolocation
-        let ipData = { ip: 'Unknown', country: 'Unknown', city: 'Unknown', region: 'Unknown', timezone: 'Unknown', isp: 'Unknown', latitude: null, longitude: null };
-        try {
-          const r = await fetch('https://ipapi.co/json/');
-          if (r.ok) { const d = await r.json(); if (d.ip && !d.error) { ipData = { ip: d.ip, country: d.country_name || 'Unknown', city: d.city || 'Unknown', region: d.region || 'Unknown', timezone: d.timezone || 'Unknown', isp: d.org || 'Unknown', latitude: d.latitude || null, longitude: d.longitude || null }; } }
-        } catch (_) {}
-        if (ipData.ip === 'Unknown') {
-          try {
-            const r = await fetch('https://ipwho.is/');
-            if (r.ok) { const d = await r.json(); if (d.success) { ipData = { ip: d.ip, country: d.country || 'Unknown', city: d.city || 'Unknown', region: d.region || 'Unknown', timezone: d.timezone?.id || 'Unknown', isp: d.connection?.isp || 'Unknown', latitude: d.latitude || null, longitude: d.longitude || null }; } }
-          } catch (_) {}
-        }
-        if (ipData.timezone === 'Unknown') {
-          try { ipData.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Unknown'; } catch (_) {}
-        }
-        if (EXCLUDED_IPS.includes(ipData.ip)) return;
-
-        // Device info~
-        const ua = navigator.userAgent;
-        const ual = ua.toLowerCase();
-        let deviceType = 'Desktop';
-        if (/(tablet|ipad|playbook|silk)|(android(?!.*mobi))/i.test(ua)) deviceType = 'Tablet';
-        else if (/Mobile|Android|iP(hone|od)|IEMobile|BlackBerry|Kindle/i.test(ua)) deviceType = 'Mobile';
-        let browser = 'Unknown', browserVersion = 'Unknown';
-        if (ual.includes('firefox'))     { browser = 'Firefox'; browserVersion = ual.match(/firefox\/([0-9.]+)/)?.[1] || 'Unknown'; }
-        else if (ual.includes('edg'))    { browser = 'Edge';    browserVersion = ual.match(/edg\/([0-9.]+)/)?.[1]     || 'Unknown'; }
-        else if (ual.includes('chrome')) { browser = 'Chrome';  browserVersion = ual.match(/chrome\/([0-9.]+)/)?.[1]  || 'Unknown'; }
-        else if (ual.includes('safari')) { browser = 'Safari';  browserVersion = ual.match(/version\/([0-9.]+)/)?.[1] || 'Unknown'; }
-        let os = 'Unknown', osVersion = 'Unknown';
-        if (ual.includes('windows'))     { os = 'Windows'; osVersion = ual.includes('nt 10') ? '10/11' : 'Unknown'; }
-        else if (ual.includes('android')){ os = 'Android'; osVersion = ual.match(/android[\s\/]([0-9.]+)/i)?.[1] || 'Unknown'; }
-        else if (ual.includes('iphone') || ual.includes('ipad')) { os = 'iOS'; osVersion = ual.match(/os[\s\/]([0-9_]+)/i)?.[1]?.replace(/_/g, '.') || 'Unknown'; }
-        else if (ual.includes('mac os')) { os = 'macOS'; osVersion = ual.match(/mac os x ([0-9_]+)/)?.[1]?.replace(/_/g, '.') || 'Unknown'; }
-        else if (ual.includes('linux'))  { os = 'Linux'; }
-
-        await addDoc(collection(db, 'visitors'), {
-          timestamp: new Date().toISOString(),
-          ip: ipData.ip,
-          location: { country: ipData.country, city: ipData.city, region: ipData.region, timezone: ipData.timezone, coordinates: ipData.latitude && ipData.longitude ? { lat: ipData.latitude, lng: ipData.longitude } : null },
-          isp: ipData.isp,
-          device: { type: deviceType, browser, browserVersion, os, osVersion, platform: navigator.platform || 'Unknown', language: navigator.language || 'Unknown', screenResolution: `${screen.width}x${screen.height}`, viewport: `${window.innerWidth}x${window.innerHeight}` },
-          userAgent: ua,
-          referrer: document.referrer || 'Direct',
-          pageUrl: window.location.href
-        });
+        const [{ initializeApp }, firestore] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js')
+        ]);
+        const db = firestore.getFirestore(initializeApp(firebaseConfig, 'end-page'));
+        await window.SiteVisits.record(db, firestore);
       } catch (err) {
-        console.warn('Visitor tracking failed:', err);
+        console.warn('Firebase did not load:', err.message);
       }
     }
 
@@ -505,34 +464,14 @@
         ev.preventDefault();
         if (!message.trim()) return;
 
-        const today  = new Date().toDateString();
-        const stored = JSON.parse(localStorage.getItem('msg_data') || '{"count":0,"date":""}');
-        if (stored.date !== today) { stored.count = 0; stored.date = today; }
-        if (stored.count >= 3) { setStatus("that's enough for now."); return; }
-
-        const TOKEN   = typeof telegramConfig !== 'undefined' ? telegramConfig.botToken : '8500037665:AAERTLLcPViSzzxVMSfrb37JUHdKvLRS7dc';
-        const CHAT_ID = typeof telegramConfig !== 'undefined' ? telegramConfig.chatId : '1720075033';
-        const text    = `new message\n\ncontact: ${contact || 'not provided'}\nmessage: ${message}`;
-
-        try {
-          const res  = await fetch(`https://api.telegram.org/bot${TOKEN}/sendMessage`, {
-            method:  'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body:    JSON.stringify({ chat_id: CHAT_ID, text })
-          });
-          const data = await res.json();
-          if (data.ok) {
-            stored.count++;
-            localStorage.setItem('msg_data', JSON.stringify(stored));
-            setStatus('sent.');
-            setMessage('');
-            setContact('');
-          } else {
-            setStatus('failed.');
-          }
-        } catch {
-          setStatus('failed.');
-        }
+        const result = await window.sendSiteMessage(message, contact);
+        setStatus({
+          sent: 'sent.',
+          limit: "that's enough for now.",
+          unavailable: 'not available yet.',
+          failed: 'failed.'
+        }[result]);
+        if (result === 'sent') { setMessage(''); setContact(''); }
       }
 
       const { x, y } = mx;
@@ -598,6 +537,8 @@
             e('div', { className: 'field' },
               e('textarea', {
                 rows: 3,
+                maxLength: 1000,
+                'aria-label': 'message',
                 placeholder: 'say something.',
                 value: message,
                 onChange: ev => setMessage(ev.target.value)
@@ -606,6 +547,8 @@
             e('div', { className: 'field' },
               e('input', {
                 type: 'text',
+                maxLength: 100,
+                'aria-label': 'contact',
                 placeholder: 'where to find you (optional).',
                 value: contact,
                 onChange: ev => setContact(ev.target.value)
@@ -615,6 +558,11 @@
               status === 'sent.' ? '↵ sent. quiet again.' : '↵ send'
             ),
             status && e('p', { className: 'form-status' }, status)
+          ),
+
+          e('p', { className: 'ch2-privacy' },
+            'this page records visits: approximate location, internet provider, device and the page you came from. your ip address is not saved in our visit records. ',
+            e('a', { href: 'site-privacy.html' }, 'privacy and how to opt out')
           ),
 
           e('div', { className: 'ch2-end-rule' })

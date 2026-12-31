@@ -472,7 +472,7 @@ Create `resources/views/admin/analytics/index.blade.php` - I'll provide this fil
 
 ### Step 9: Update Your Frontend Tracking Script
 
-Update your `script.js` to send data to Laravel instead of Firebase:
+Update your `assets/js/script.js` to send data to Laravel instead of Firebase:
 
 ```javascript
 async function trackVisitor() {

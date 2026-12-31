@@ -253,10 +253,10 @@ After deploying, test with your mobile phone:
 
 ## 🚀 Deployment
 
-The fixes are already in `script.js`. Just deploy:
+The fixes are already in `assets/js/script.js`. Just deploy:
 
 ```bash
-git add script.js
+git add assets/js/script.js
 git commit -m "Fix mobile visitor tracking - use HTTPS APIs and improve detection"
 git push origin main
 ```

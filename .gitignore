@@ -2,9 +2,9 @@
 admin.html
 admin-styles.css
 admin-script.js
-ADMIN_README.md
-SECURITY_GUIDE.md
-PASSWORD_GUIDE.md
+docs/ADMIN_README.md
+docs/SECURITY_GUIDE.md
+docs/PASSWORD_GUIDE.md
 
 # Admin Dashboard Repository (separate repo)
 threwbew-admin/
@@ -27,3 +27,8 @@ npm-debug.log*
 # Environment variables
 .env
 .env.local
+
+# Cloudflare Worker (local secrets and build files)
+.dev.vars*
+.wrangler/
+node_modules/

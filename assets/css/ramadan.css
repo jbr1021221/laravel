@@ -1,0 +1,21 @@
+/* Night theme. script.js loads this file only during Ramadan. */
+body.ramadan-mode {
+    --page: #16183a;
+    --text: #f7f4ea;
+    --muted: #c3c2dc;
+    --line: #454878;
+    --field: #202350;
+    --gold: #ffcf5c;
+    --coral-track: #c9958f;
+    --orange-track: #c9a177;
+    --yellow-track: #c9b872;
+    --green-track: #8fb79b;
+    --blue-track: #8fafcc;
+    color-scheme: dark;
+}
+
+.ramadan-mode h1,
+.ramadan-mode .dua-arabic,
+.ramadan-mode .dates strong {
+    color: var(--gold);
+}

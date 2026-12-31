@@ -8,7 +8,7 @@
 - **GitHub**: https://github.com/jbr1021221/laravel.git
 - **Local**: `/home/jubayer/personal/laravel/`
 - **Status**: ✅ Admin files excluded via .gitignore
-- **Tracked Files**: index.html, script.js, styles.css, etc.
+- **Tracked Files**: index.html, assets/js/script.js, assets/css/styles.css, etc.
 - **NOT Tracked**: admin.html, admin-script.js, admin-styles.css, threwbew-admin/
 
 #### Admin Dashboard Repository  
@@ -38,8 +38,10 @@ git clone https://github.com/jbr1021221/threwbew-admin.git
 Your folder structure:
 ~/projects/laravel/
 ├── index.html              ← Main website
-├── script.js
-├── styles.css
+├── assets/
+│   ├── css/                ← styles.css, ramadan.css
+│   └── js/                 ← script.js, firebase-config.js
+├── docs/                   ← Guides
 └── threwbew-admin/         ← Admin dashboard
     ├── admin.html
     ├── admin-script.js
@@ -54,7 +56,7 @@ Your folder structure:
 ```bash
 cd ~/projects/laravel
 git pull origin main           # Get latest changes
-# Make your edits to index.html, script.js, etc.
+# Make your edits to index.html, assets/js/script.js, etc.
 git add .
 git commit -m "Update main site"
 git push origin main
@@ -78,7 +80,7 @@ git push origin main
 Deploy from: **https://github.com/jbr1021221/laravel**
 - Platforms: GitHub Pages, Netlify, Vercel
 - **Admin files are automatically excluded** ✅
-- Only index.html, script.js, styles.css will be deployed
+- Everything tracked in this repository is deployed, including assets/ and docs/
 
 ### Admin Dashboard
 Deploy from: **https://github.com/jbr1021221/threwbew-admin**
@@ -156,12 +158,12 @@ git remote -v  # Should show threwbew-admin.git
 
 ## 📚 Documentation
 
-- **ADMIN_SETUP_GUIDE.md** - Detailed setup instructions
+- **docs/ADMIN_SETUP_GUIDE.md** - Detailed setup instructions
 - **threwbew-admin/README.md** - Admin repository documentation  
 - **threwbew-admin/QUICK_START.md** - Quick reference for new devices
-- **threwbew-admin/ADMIN_README.md** - Admin dashboard features
-- **threwbew-admin/PASSWORD_GUIDE.md** - How to change password
-- **threwbew-admin/SECURITY_GUIDE.md** - Security best practices
+- **docs/ADMIN_README.md** - Admin dashboard features
+- **docs/PASSWORD_GUIDE.md** - How to change password
+- **docs/SECURITY_GUIDE.md** - Security best practices
 
 ---
 

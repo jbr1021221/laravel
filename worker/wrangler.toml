@@ -1,0 +1,13 @@
+name = "threwbew-messages"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Up to 3 requests a minute from one IP address, per Cloudflare location (approximate).
+# namespace_id must not be used by another limit in your Cloudflare account.
+[[ratelimits]]
+name = "MESSAGE_LIMIT"
+namespace_id = "7301"
+
+  [ratelimits.simple]
+  limit = 3
+  period = 60
